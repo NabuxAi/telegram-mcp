@@ -28,3 +28,16 @@ def test_sliding_window_with_overlap():
     assert texts == ["abcd", "defg", "ghij"]
     assert chunks[1].text[0] == chunks[0].text[-1]  # one-char overlap
     assert [c.index for c in chunks] == [0, 1, 2]
+
+
+def test_offsets_identify_exact_text_even_at_whitespace():
+    text = "hello سلام دنیا"
+    for chunk in split_text(text, chunk_size=6, overlap=1):
+        assert text[chunk.start_char:chunk.end_char] == chunk.text
+
+
+def test_invalid_window_cannot_drop_characters():
+    with pytest.raises(ValueError):
+        split_text("abcdefghij", chunk_size=4, overlap=-1)
+    with pytest.raises(ValueError):
+        split_text("abc", chunk_size=0, overlap=0)
